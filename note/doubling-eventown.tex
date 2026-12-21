@@ -1,0 +1,288 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage{newunicodechar}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≠}{\ensuremath{\ne}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{⇑}{\ensuremath{\Uparrow}}
+\newunicodechar{⁻}{\ensuremath{^{-}}}
+\newunicodechar{¹}{\ensuremath{^{1}}}
+\usepackage{fancyvrb}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Doubling Up in Eventown: A Lean Proof of Theorem 2 for Even-Cycle-Intersecting Families of Permutations},pdfauthor={Kevin Buehler, supported by AI}}
+\emergencystretch=2em
+\DefineVerbatimEnvironment{lean}{Verbatim}{fontsize=\small,xleftmargin=1em,frame=leftline}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Doubling Up in Eventown]{Doubling Up in Eventown: A Lean Proof of Theorem 2 for
+Even-Cycle-Intersecting Families of Permutations}
+\author{Kevin Buehler, supported by AI}
+\thanks{This note is licensed under CC BY 4.0, \url{https://creativecommons.org/licenses/by/4.0/}.}
+\date{21 December 2026}
+\subjclass[2020]{05D05, 20B30, 68V15}
+\keywords{even-cycle-intersecting families, permutations, eventown, extremal set theory, Lean,
+formal verification}
+
+\begin{document}
+\begin{abstract}
+A family $F$ of permutations of $\{1,\dots,n\}$ is even-cycle-intersecting (ECI) if
+$\sigma^{-1}\pi$ has a cycle of even length for all distinct $\sigma,\pi\in F$. Let $M(n)$ be the
+largest size of an ECI family. We give a formal proof, in Lean~4 with Mathlib, of the doubling
+theorem $M(2m)\ge2^mM(m)$ and of its iterated form $M(2^rd)\ge2^{2^rd-d}M(d)$. Combined with the
+upper bound $M(n)\le2^{n-2}$ for $n$ not a power of two, whose Lean proof is registered separately,
+it gives $M(2^rd)=2^{2^rd-2}$ for every $r$ whenever the odd part $d\ge3$ satisfies
+$M(d)=2^{d-2}$; this is also formally proved. The construction replaces each point by a pair and
+lifts each permutation by every bit vector. The key step uses only that the minimal period of a point
+is a multiple of the minimal period of its image under a semiconjugacy.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For $\sigma,\pi\in S_n$ call $\sigma^{-1}\pi$ the \emph{quotient} of the pair. A family
+$F\subseteq S_n$ is \emph{even-cycle-intersecting} (ECI) if the quotient of every two distinct
+members has a cycle of even length, and $M(n)$ denotes the largest size of an ECI family in $S_n$.
+Lindzey \cite{L} proved the eventown bound $M(n)\le2^{n-1}$, attained when $n$ is a power of two by
+a Sylow $2$-subgroup. Version~9 of \cite{V9} proved that the bound halves everywhere else:
+
+\begin{theorem}[{\cite[Theorem~1]{V9}}]\label{thm:1}
+If $n\ge3$ is not a power of $2$, then every ECI family in $S_n$ has at most $2^{n-2}$ members.
+\end{theorem}
+
+Theorem~\ref{thm:1} has a Lean proof, registered as Palomar entry PALOMAR-2026-12-20-000136
+\cite{P1}. This note concerns the matching lower bound construction, Theorem~2 of \cite{V9}.
+
+\begin{theorem}[{\cite[Theorem~2]{V9}}]\label{thm:2}
+For every $m\ge1$, $M(2m)\ge2^m\,M(m)$. Consequently, if $n=2^rd$ with $d$ odd, then
+$M(n)\ge2^{n-d}M(d)$.
+\end{theorem}
+
+\begin{corollary}[{\cite[Corollary~3]{V9}}]\label{cor:3}
+Let $d\ge3$ be odd and $n=2^rd$. If $M(d)=2^{d-2}$, then $M(n)=2^{n-2}$.
+\end{corollary}
+
+Version~9 of \cite{V9} contains written proofs of all three statements and Lean proofs of Theorem~\ref{thm:1}
+and of the first sentence of Theorem~\ref{thm:2}. Here we give a short self-contained proof of Theorem~\ref{thm:2}
+(Section~\ref{sec:proof}) and a formal proof of both sentences of Theorem~\ref{thm:2} and of
+Corollary~\ref{cor:3} (Section~\ref{sec:lean}). The iterated form and the corollary are formally
+proved here for the first time.
+
+\section{The construction}\label{sec:proof}
+
+\subsection{Lifting}
+Let $m\ge1$ and identify $2m$ points with $[m]\times\{0,1\}$. For $\sigma\in S_m$ and a bit vector
+$x\in\{0,1\}^m$ define
+\[
+  L_{\sigma,x}(i,b)=(\sigma(i),\,b\oplus x_i),
+\]
+where $\oplus$ is addition mod $2$. This is a permutation of $[m]\times\{0,1\}$, with inverse
+$(j,c)\mapsto(\sigma^{-1}(j),\,c\oplus x_{\sigma^{-1}(j)})$.
+
+\begin{lemma}\label{lem:lift}\leavevmode
+\begin{enumerate}
+\item[(a)] The map $(\sigma,x)\mapsto L_{\sigma,x}$ is injective.
+\item[(b)] $L_{\sigma,x}^{-1}L_{\pi,y}=L_{g,z}$ with $g=\sigma^{-1}\pi$ and $z_i=y_i\oplus x_{g(i)}$.
+\item[(c)] The projection $p(i,b)=i$ satisfies $p\circ L_{g,z}=g\circ p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $L_{\sigma,x}(i,0)=(\sigma(i),x_i)$ determines $\sigma(i)$ and $x_i$ for every $i$.
+(b) $L_{\sigma,x}L_{g,z}(i,b)=(\sigma g(i),\,b\oplus z_i\oplus x_{g(i)})=(\pi(i),\,b\oplus y_i)
+=L_{\pi,y}(i,b)$. (c) is immediate from the definition.
+\end{proof}
+
+\begin{lemma}\label{lem:period}
+Let $f\colon X\to X$ and $g\colon Y\to Y$, and let $p\colon X\to Y$ satisfy $p\circ f=g\circ p$. If
+$x$ is periodic under $f$ and the minimal period of $p(x)$ under $g$ is even, then the minimal period of $x$ under $f$ is even.
+\end{lemma}
+
+\begin{proof}
+If $f^k(x)=x$ then $g^k(p(x))=p(f^k(x))=p(x)$, so the minimal period of $p(x)$ divides that of $x$.
+\end{proof}
+
+For a permutation, a point of even minimal period is exactly a point on a cycle of even length, so
+Lemma~\ref{lem:period} says that a lift of a permutation with an even cycle has an even cycle.
+
+\subsection{Proof of Theorem~\ref{thm:2}}
+Let $Q\subseteq S_m$ be ECI and put $G=\{L_{\sigma,x}:\sigma\in Q,\ x\in\{0,1\}^m\}$. By
+Lemma~\ref{lem:lift}(a), $|G|=2^m|Q|$. Take distinct members $L_{\sigma,x}$ and $L_{\pi,y}$; by
+Lemma~\ref{lem:lift}(b) their quotient is $L_{g,z}$ with $g=\sigma^{-1}\pi$.
+\begin{itemize}
+\item If $\sigma\ne\pi$, then $g$ has a point $i$ of even minimal period, since $Q$ is ECI. The
+  point $(i,0)$ is periodic under $L_{g,z}$, a permutation of a finite set, so by
+  Lemma~\ref{lem:lift}(c) and Lemma~\ref{lem:period} it has even minimal period under
+  $L_{g,z}$.
+\item If $\sigma=\pi$, then $x\ne y$ and $g=1$, so $z=x\oplus y\ne0$. For $i$ with $z_i=1$,
+  $L_{1,z}$ exchanges $(i,0)$ and $(i,1)$, a cycle of length $2$.
+\end{itemize}
+So $G$ is ECI. Relabelling the points by any bijection $[m]\times\{0,1\}\to[2m]$ conjugates every
+member and every quotient, which preserves cycle lengths, so $M(2m)\ge2^m M(m)$.
+
+For $n=2^rd$, apply this $r$ times, at $m=d,2d,\dots,2^{r-1}d$:
+\[
+  M(n)\ge2^{d+2d+\dots+2^{r-1}d}M(d)=2^{(2^r-1)d}M(d)=2^{n-d}M(d).\qquad\qed
+\]
+
+\subsection{Proof of Corollary~\ref{cor:3}}
+Since $d\ge3$ is odd, $n=2^rd$ is not a power of $2$ and $n\ge3$, so $M(n)\le2^{n-2}$ by
+Theorem~\ref{thm:1}. By Theorem~\ref{thm:2}, $M(n)\ge2^{n-d}2^{d-2}=2^{n-2}$. \qed
+
+\begin{remark}
+The cycle structure of a lift is explicit: over a cycle $(c_1\cdots c_\ell)$ of $g$, the points
+$\{c_1,\dots,c_\ell\}\times\{0,1\}$ form one cycle of length $2\ell$ if
+$z_{c_1}\oplus\dots\oplus z_{c_\ell}=1$, and two cycles of length $\ell$ otherwise. Starting from
+$S_1$, the construction gives the Sylow $2$-subgroup of $S_{2^r}$, so it extends Lindzey's
+extremal examples. Starting from the $32$-member ECI family in $S_7$ of Wilms \cite{W} it gives an
+ECI family of $4096$ in $S_{14}$; all $16{,}773{,}120$ ordered pairs of it were also checked by
+computer \cite{V9}.
+\end{remark}
+
+\subsection{Consequences}
+By \cite{V9}, $M(d)=2^{d-2}$ for every odd $d\ge3$ with $d+1=2^i+2^j$, for example
+$d=3,5,7,9,11,15,17,19,23,31$. Corollary~\ref{cor:3} then gives $M(n)=2^{n-2}$ for every $n=2^rd$
+with such a $d$. Up to $32$, those with $r\ge1$ are
+\[
+  n=6,10,12,14,18,20,22,24,28,30.
+\]
+The formal proof of the lower bound needs an explicit family of size $2^{d-2}$ in $S_d$; for $d=7$
+the family of Wilms is registered in Lean as PALOMAR-2026-11-29-000111 \cite{W}, so with
+Corollary~\ref{cor:3} it gives $M(7\cdot2^r)=2^{7\cdot2^r-2}$ for every $r$.
+
+\section{The formal proof}\label{sec:lean}
+
+\subsection{Statements}
+The formal statements quantify over families rather than over $M$. A family is a
+\texttt{Finset (Perm (Fin n))}, and the ECI condition reads: for distinct \texttt{a}, \texttt{b} in
+the family some point has even minimal period under $a^{-1}b$. The three compared declarations, in
+the namespace \texttt{ECIRegistration} of \texttt{Challenge.lean}, are:
+
+\begin{lean}
+theorem theorem2 (m : ℕ) (F : Finset (Perm (Fin m)))
+    (hF : ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) :
+    ∃ G : Finset (Perm (Fin (2 * m))),
+      (∀ a ∈ G, ∀ b ∈ G, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) ∧
+      G.card = 2 ^ m * F.card
+
+theorem theorem2_iterated (r d : ℕ) (F : Finset (Perm (Fin d)))
+    (hF : ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) :
+    ∃ G : Finset (Perm (Fin (2 ^ r * d))),
+      (∀ a ∈ G, ∀ b ∈ G, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) ∧
+      G.card = 2 ^ (2 ^ r * d - d) * F.card
+
+theorem corollary3 (r d : ℕ) (hd : Odd d) (h3 : 3 ≤ d) (F : Finset (Perm (Fin d)))
+    (hF : ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x))
+    (hc : F.card = 2 ^ (d - 2)) :
+    (∃ G : Finset (Perm (Fin (2 ^ r * d))),
+      (∀ a ∈ G, ∀ b ∈ G, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) ∧
+      G.card = 2 ^ (2 ^ r * d - 2)) ∧
+    ∀ G : Finset (Perm (Fin (2 ^ r * d))),
+      (∀ a ∈ G, ∀ b ∈ G, a ≠ b → ∃ x, Even (minimalPeriod (⇑(a⁻¹ * b)) x)) →
+      G.card ≤ 2 ^ (2 ^ r * d - 2)
+\end{lean}
+
+\noindent The statements use only Mathlib definitions. They differ from the paper in three ways,
+none of which weakens them. They are about families, which implies the statements about $M$.
+Corollary~\ref{cor:3} takes as hypothesis a family of size $2^{d-2}$ in $S_d$, which by
+Theorem~\ref{thm:1} is equivalent to $M(d)=2^{d-2}$. Both forms of Theorem~\ref{thm:2} also cover
+$m=0$ and even $d$.
+
+\subsection{Proof structure}
+The proofs are in \texttt{ECI/Doubling.lean} and follow Section~\ref{sec:proof} step by step.
+
+\medskip
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper & Lean (\texttt{ECI} namespace)\\
+\midrule
+$L_{\sigma,x}$ & \texttt{L}\\
+Lemma~\ref{lem:lift}(a), (b), (c) & \texttt{L\_injective}, \texttt{L\_quot}, \texttt{L\_semiconj}\\
+Lemma~\ref{lem:period} & \texttt{even\_of\_semiconj}\\
+Theorem~\ref{thm:2} on $[m]\times\{0,1\}$ & \texttt{doubling\_prod}\\
+relabelling to $[2m]$ & \texttt{isECI\_permCongr}, \texttt{doubling}\\
+Theorem~\ref{thm:2}, second sentence & \texttt{doubling\_pow} (induction on $r$)\\
+$2^rd$ not a power of $2$ & \texttt{not\_two\_pow\_of\_odd\_part}\\
+Corollary~\ref{cor:3} & \texttt{exact\_of\_odd\_part}\\
+Theorem~\ref{thm:1} & \texttt{thmA\_card} (\texttt{ECI/ThmA.lean})\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+
+\noindent The files \texttt{ECI/Parity.lean} and \texttt{ECI/ThmA.lean} are byte-identical to those
+of the Theorem~\ref{thm:1} entry \cite{P1}. \texttt{Solution.lean} proves each declaration of
+\texttt{Challenge.lean} by one call to the corresponding \texttt{ECI} theorem.
+
+\subsection{Build and checks}
+Toolchain \texttt{leanprover/lean4:v4.37.0-rc2}, Mathlib commit \texttt{0c200c9b}. The proof
+code contains no \texttt{sorry}; \texttt{Challenge.lean} has three intentional statement
+placeholders. Each of the three declarations depends only on the standard
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. An independent checker
+compiled every file on the pinned toolchain, confirmed the axioms, and showed in Lean that the three
+statements imply the statements of \cite{V9} about $M$. The Comparator check against
+\texttt{Challenge.lean} has not yet been run. Lean checks are not a substitute for human peer
+review.
+
+\section*{AI disclosure}
+The author selected the problem and directed the efforts to solve it. The AI systems developed the proof of Theorem~\ref{thm:2}, developed the Lean~4 proof and drafted this paper under the author's
+direction. The author is responsible for its content. Appendix~\ref{app:dev}
+records the contributions.
+
+\appendix
+\section{How this note was developed}\label{app:dev}
+Theorem~\ref{thm:2} and its written proof are from version~9 of \cite{V9}; its Appendix~C records
+their origin. The contributions to this note are as follows.
+
+\medskip
+\noindent\begin{tabular}{@{}p{0.3\textwidth}p{0.66\textwidth}@{}}
+\toprule
+Contributor & Contribution\\
+\midrule
+Kevin Buehler & Problem selection, definition and direction; overall agent architecture;
+prioritization; obtained and relayed the report
+containing Theorem~\ref{thm:2}; decisions on scope, checks and
+publication route; final approval of all end products.\\[2pt]
+GPT-6.3 Astra Max (\mbox{OpenAI}) & Theorem~\ref{thm:2} with its proof, in a research report prepared
+for the author on 18 December 2026 \cite[Appendix~C]{V9}.\\[2pt]
+Fermat (AI mathematics assistant; Claude Opus 5.5, Anthropic) & Verification of
+Theorem~\ref{thm:2} by reading and computation; the Lean proof of the first sentence of
+Theorem~\ref{thm:2} in \cite{V9}; in this note, the Lean proofs of the iterated form and of Corollary~\ref{cor:3},
+assembly of the package and the writing of this note.\\[2pt]
+Max (independent AI mathematics checker; Claude Fable 5.2, Anthropic) & Independent compilation and audit of
+the Lean package and check of this note.\\[2pt]
+Instinct (the author's personal AI agent) & Review of the submission package: independent
+rebuild and check of its axioms.\\
+\bottomrule
+\end{tabular}
+
+\begin{thebibliography}{9}
+\bibitem{V9} K.~Buehler, \emph{Even-cycle-intersecting families of permutations: the upper bound
+  $2^{n-2}$ and exact values}, version~9, Zenodo, 18 December 2026,
+  \href{https://doi.org/10.5281/zenodo.25393292}{doi:10.5281/zenodo.25393292}.
+\bibitem{L} N.~Lindzey, \emph{An eventown result for permutations}, Proc. Amer. Math. Soc., published
+  online 6 November 2026, \href{https://doi.org/10.1090/proc/17883}{doi:10.1090/proc/17883};
+  arXiv:2601.12613.
+\bibitem{P1} K.~Buehler, \emph{Theorem 1: bounds for even-cycle-intersecting families of permutations}, Lean formalisation,
+  Palomar registration PALOMAR-2026-12-20-000136.
+\bibitem{W} Alexander Wilms, \emph{Sylow 2-subgroups are not the largest even-cycle-intersecting
+  families of $S_7$, in Lean 4}, \url{https://github.com/8xp4jtb47i5h/eventown7-lean}; Askully
+  ASK-2612.00005; Palomar registration PALOMAR-2026-11-29-000111.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,21 @@
+name = "eci"
+version = "0.1.0"
+defaultTargets = ["Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0c200c9b54fe785fbaeea52be8f47c60245788bc"
+
+[[lean_lib]]
+name = "ECI"
+roots = ["ECI.Parity", "ECI.ThmA", "ECI.Doubling"]
+moreLeanArgs = ["-j1"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

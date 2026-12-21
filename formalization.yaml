@@ -1,0 +1,68 @@
+version: 'v0.4'
+project:
+  name: 'Doubling Up in Eventown: A Lean Proof of Theorem 2 for Even-Cycle-Intersecting Families of Permutations'
+  description: >-
+    A family F of permutations in S_n is even-cycle-intersecting if a⁻¹b has a
+    cycle of even length for all distinct a, b in F. An even-cycle-intersecting
+    family in S_m gives one in S_(2m) with 2^m times as many members, and
+    iterating, one in S_n, n = 2^r d, with 2^(n−d) times as many members of a
+    family in S_d. With Theorem 1 (PALOMAR-2026-12-20-000136) this gives
+    M(n) = 2^(n−2) whenever the odd part d ≥ 3 of n has M(d) = 2^(d−2)
+    (Corollary 3). The construction replaces each point by a pair and lifts each
+    permutation by every bit vector.
+  authors: ['Kevin Buehler']
+  responsible_maintainers: ['Kevin Buehler']
+  license: 'Apache-2.0'
+classification:
+  arxiv: ['math.CO']
+  msc2020: ['05D05', '20B30']
+sources:
+  - title: 'Even-cycle-intersecting families of permutations: the upper bound 2^(n−2) and exact values'
+    authors: ['Kevin Buehler']
+    type: 'paper'
+    id: 'https://doi.org/10.5281/zenodo.25393292'
+    relationship: 'formalizes'
+    note: 'Version 9, Theorem 2 (both sentences) and the general statement of Corollary 3 (not its "In particular" sentence). Version 9 contains a Lean proof of the one-step doubling and written proofs of the iterated form and the corollary, which are formally proved here for the first time.'
+  - title: 'An Eventown Result for Permutations'
+    authors: ['Nathan Lindzey']
+    type: 'paper'
+    id: 'https://arxiv.org/abs/2601.12613'
+    relationship: 'background'
+    note: 'Proves the general 2^(n−1) bound, attained when n is a power of two.'
+related_formalizations:
+  - id: 'https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000136&version=1'
+    relationship: 'other'
+    note: 'Theorem 1. ECI/Parity.lean and ECI/ThmA.lean are byte-identical to that entry; Corollary 3 uses its upper bound.'
+  - id: 'https://palomar-registry.org/entry?id=PALOMAR-2026-11-29-000111&version=1'
+    relationship: 'other'
+    note: 'Alexander Wilms formalizes a 32-member family in S_7; with Corollary 3 it gives M(n) = 2^(n−2) for n = 7·2^r.'
+status:
+  scope: 'Three compared declarations. Theorem 2: theorem2 (one doubling step) and theorem2_iterated (n = 2^r d); these use no upper bound. Corollary 3, stated separately: corollary3 (exact value 2^(n-2) from the odd part), which also uses the upper bound of Theorem 1, proved in this package by the same proof as PALOMAR-2026-12-20-000136.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ['propext', 'Classical.choice', 'Quot.sound']
+automation:
+  methods:
+    - method: 'agent'
+      tool_setup: 'AI-assisted proof development and Lean formalization; AI-assisted submission packaging.'
+  notes: 'Kevin Buehler is the human author and responsible maintainer. Lean and Comparator checks do not constitute human peer review.'
+fidelity:
+  divergences: 'The paper states Theorem 2 for the maximum M; the formal statements are about families, which imply the statements about M. Corollary 3 takes as hypothesis a family of size 2^(d−2) in S_d, equivalent to M(d) = 2^(d−2) by Theorem 1. Both Theorem 2 statements also cover m = 0 and even d, which the paper excludes.'
+review:
+  status: 'agent-reviewed'
+  notes: 'An independent checker compiled every file on the pinned toolchain, found only the standard axioms (propext, Classical.choice, Quot.sound), and showed in Lean that the three statements imply the paper''s statements about M. The checker did not run Comparator or lake build.'
+alignment:
+  namespace: 'ECIRegistration'
+  statements:
+    - source: 'Buehler, Theorem 2, first sentence'
+      lean: 'ECIRegistration.theorem2'
+      module: 'Challenge'
+      status: 'proved'
+    - source: 'Buehler, Theorem 2, second sentence'
+      lean: 'ECIRegistration.theorem2_iterated'
+      module: 'Challenge'
+      status: 'proved'
+    - source: 'Buehler, Corollary 3, general statement'
+      lean: 'ECIRegistration.corollary3'
+      module: 'Challenge'
+      status: 'proved'
