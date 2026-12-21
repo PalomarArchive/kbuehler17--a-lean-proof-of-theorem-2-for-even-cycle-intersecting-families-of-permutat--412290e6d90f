@@ -12,9 +12,9 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@3b141ab0924673aa660985e7c1b3ac51442e5663
     with:
       repository: kbuehler17/a-lean-proof-of-theorem-2-for-even-cycle-intersecting-families-of-permutations
-      commit: 4b3014a0321ed31825310778ca58ef48d86ed37e
+      commit: 5bbde8b92c0eea0efa65954a5273350e70a88318
       pipeline_commit: 3b141ab0924673aa660985e7c1b3ac51442e5663
-      request_id: ecithm2full1
+      request_id: ecithm2full2
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
