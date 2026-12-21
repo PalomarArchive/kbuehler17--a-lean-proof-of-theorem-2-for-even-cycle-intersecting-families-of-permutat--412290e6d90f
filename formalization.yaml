@@ -50,7 +50,7 @@ fidelity:
   divergences: 'The paper states Theorem 2 for the maximum M; the formal statements are about families, which imply the statements about M. Corollary 3 takes as hypothesis a family of size 2^(d−2) in S_d, equivalent to M(d) = 2^(d−2) by Theorem 1. Both Theorem 2 statements also cover m = 0 and even d, which the paper excludes.'
 review:
   status: 'agent-reviewed'
-  notes: 'An independent checker compiled every file on the pinned toolchain, found only the standard axioms (propext, Classical.choice, Quot.sound), and showed in Lean that the three statements imply the paper''s statements about M. The checker did not run Comparator or lake build.'
+  notes: 'An independent checker compiled every file on the pinned toolchain, found only the standard axioms (propext, Classical.choice, Quot.sound), and showed in Lean that the three statements imply the paper''s statements about M. The checker did not run Comparator or lake build. The hosted Palomar preflight (GitHub Actions, 21 December 2026, commit 4b3014a0321ed31825310778ca58ef48d86ed37e, run https://github.com/kbuehler17/a-lean-proof-of-theorem-2-for-even-cycle-intersecting-families-of-permutations/actions/runs/50848205888) passed: Comparator accepted all three declarations, and the Lean kernel, con-ron and nanoda accepted the proof, with no warnings or errors.'
 alignment:
   namespace: 'ECIRegistration'
   statements:

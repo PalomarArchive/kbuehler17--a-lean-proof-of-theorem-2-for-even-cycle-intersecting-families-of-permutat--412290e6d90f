@@ -236,8 +236,10 @@ code contains no \texttt{sorry}; \texttt{Challenge.lean} has three intentional s
 placeholders. Each of the three declarations depends only on the standard
 axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. An independent checker
 compiled every file on the pinned toolchain, confirmed the axioms, and showed in Lean that the three
-statements imply the statements of \cite{V9} about $M$. The Comparator check against
-\texttt{Challenge.lean} has not yet been run. Lean checks are not a substitute for human peer
+statements imply the statements of \cite{V9} about $M$. The hosted Palomar preflight
+(GitHub Actions, 21 December 2026, commit \texttt{4b3014a0}, run \url{https://github.com/kbuehler17/a-lean-proof-of-theorem-2-for-even-cycle-intersecting-families-of-permutations/actions/runs/50848205888}) passed: Comparator accepted all three
+declarations against \texttt{Challenge.lean}, and the Lean kernel, con-ron and nanoda accepted the
+proof, with no warnings or errors. Lean checks are not a substitute for human peer
 review.
 
 \section*{AI disclosure}
