@@ -10,9 +10,15 @@ project:
     M(n) = 2^(n−2) whenever the odd part d ≥ 3 of n has M(d) = 2^(d−2)
     (Corollary 3). The construction replaces each point by a pair and lifts each
     permutation by every bit vector.
+
+    The Lean code is Apache-2.0. The companion note and its source are
+    licensed CC BY 4.0.
   authors: ['Kevin Buehler']
   responsible_maintainers: ['Kevin Buehler']
   license: 'Apache-2.0'
+  file_licenses:
+    note/doubling-eventown.pdf: 'CC-BY-4.0'
+    note/doubling-eventown.tex: 'CC-BY-4.0'
 classification:
   arxiv: ['math.CO']
   msc2020: ['05D05', '20B30']
@@ -22,7 +28,7 @@ sources:
     type: 'paper'
     id: 'https://doi.org/10.5281/zenodo.25393292'
     relationship: 'formalizes'
-    note: 'Version 9, Theorem 2 (both sentences) and the general statement of Corollary 3 (not its "In particular" sentence). Version 9 contains a Lean proof of the one-step doubling and written proofs of the iterated form and the corollary, which are formally proved here for the first time.'
+    note: 'Version 9, Theorem 2 (both sentences) and the general statement of Corollary 3 (not its "In particular" sentence). Version 9 contains a Lean proof of the one-step doubling and written proofs of the iterated form and the corollary. This package adds Lean proofs of the iterated doubling theorem and the general statement of Corollary 3 to the coverage reported in version 9.'
   - title: 'An Eventown Result for Permutations'
     authors: ['Nathan Lindzey']
     type: 'paper'
